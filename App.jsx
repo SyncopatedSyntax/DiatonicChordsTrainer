@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { AppHeader, TabBar, ProgressBackup } from "@fretworks/design";
+import { AppHeader, TabBar, ProgressBackup, KeyPicker, SupportBanner, TextSizeSetting, DevTools, AboutCard } from "@fretworks/design";
+// Build stamp (vite.config.js define), shown in Settings → About.
+const BUILD_ID = typeof __BUILD_ID__ !== "undefined" ? __BUILD_ID__ : "dev";
 
 // ─── CONSTANTS (matching ChordTrainer exactly) ─────────────────────────────────
 const NOTE_NAMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -1360,18 +1362,7 @@ export default function App() {
       {/* Key selector */}
       <div style={{ padding: '10px 14px 6px' }}>
         <div style={{ fontSize: 10, color: TEXT2, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 }}>Key</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-          {NOTE_NAMES.map((n, i) => (
-            <button key={i} onClick={() => setKeyIdx(i)} style={{
-              padding: '5px 9px', borderRadius: 8,
-              border: `1px solid ${i === keyIdx ? GOLD : BORDER}`,
-              background: i === keyIdx ? GOLD + '22' : 'transparent',
-              color: i === keyIdx ? GOLD : TEXT2,
-              fontSize: 12, fontWeight: 700, cursor: 'pointer',
-              fontFamily: "'Segoe UI',system-ui,sans-serif",
-            }}>{n}</button>
-          ))}
-        </div>
+        <KeyPicker keys={NOTE_NAMES} value={keyIdx} onChange={setKeyIdx} accent={GOLD} ink="#19160a" />
       </div>
 
       {/* Shape selector */}
@@ -1592,18 +1583,7 @@ export default function App() {
             </div>
             {/* Fixed key sub-picker */}
             {title === 'Keys' && qKeyMode === 'fixed' && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
-                {NOTE_NAMES.map((n, i) => (
-                  <button key={i} onClick={() => setQFixedKey(i)} style={{
-                    padding: '4px 8px', borderRadius: 7, cursor: 'pointer',
-                    border: `1px solid ${qFixedKey === i ? GOLD : BORDER}`,
-                    background: qFixedKey === i ? GOLD + '22' : 'transparent',
-                    color: qFixedKey === i ? GOLD : TEXT2,
-                    fontSize: 11, fontWeight: 700,
-                    fontFamily: "'Segoe UI',system-ui,sans-serif",
-                  }}>{n}</button>
-                ))}
-              </div>
+              <KeyPicker keys={NOTE_NAMES} value={qFixedKey} onChange={setQFixedKey} accent={GOLD} ink="#19160a" style={{ marginTop: 8 }} />
             )}
           </div>
         ))}
@@ -2108,25 +2088,13 @@ export default function App() {
                 <div style={{ fontSize: 9, color: TEXT2, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 5 }}>
                   Key
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                  {(showAllKeys ? NOTE_NAMES.map((_,i) => i) : COMMON_KEY_IDXS).map(ki => (
-                    <button key={ki} onClick={() => setPracticeKeyIdx(ki)} style={{
-                      padding: '4px 8px', borderRadius: 7, cursor: 'pointer',
-                      border: `1px solid ${ki === practiceKeyIdx ? GOLD : BORDER}`,
-                      background: ki === practiceKeyIdx ? GOLD + '22' : 'transparent',
-                      color: ki === practiceKeyIdx ? GOLD : TEXT2,
-                      fontSize: 11, fontWeight: 700,
-                      fontFamily: "'Segoe UI',system-ui,sans-serif",
-                    }}>{NOTE_NAMES[ki]}</button>
-                  ))}
-                  <button onClick={() => setShowAllKeys(p => !p)} style={{
-                    padding: '4px 8px', borderRadius: 7, cursor: 'pointer',
-                    border: `1px solid ${BORDER}`,
-                    background: 'transparent', color: TEXT2,
-                    fontSize: 11, fontWeight: 700,
-                    fontFamily: "'Segoe UI',system-ui,sans-serif",
-                  }}>{showAllKeys ? '−' : '+ more'}</button>
-                </div>
+                <KeyPicker keys={(showAllKeys ? NOTE_NAMES.map((_, i) => i) : COMMON_KEY_IDXS).map(ki => ({ value: ki, label: NOTE_NAMES[ki] }))}
+                  value={practiceKeyIdx} onChange={setPracticeKeyIdx} accent={GOLD} ink="#19160a" />
+                <button onClick={() => setShowAllKeys(p => !p)} style={{
+                  marginTop: 5, padding: '4px 8px', borderRadius: 7, cursor: 'pointer', minHeight: 30,
+                  border: `1px solid ${BORDER}`, background: 'transparent', color: TEXT2,
+                  fontSize: 11, fontWeight: 700, touchAction: 'manipulation',
+                }}>{showAllKeys ? '− Common keys only' : '+ All 12 keys'}</button>
               </div>
 
               {/* Chord names in selected key */}
@@ -2384,6 +2352,8 @@ export default function App() {
     };
     return (
     <div style={{ padding: '14px', maxWidth: 440, margin: '0 auto' }}>
+      <SupportBanner />
+      <TextSizeSetting accent={RED} ink="#2a0808" />
       <div style={{ fontSize: 10, color: TEXT2, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 8 }}>Progress backup</div>
       <div style={{ background: BG2, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 12, marginBottom: 6 }}>
         <div style={{ fontSize: 11, color: TEXT1, marginBottom: 10, lineHeight: 1.5 }}>
@@ -2412,8 +2382,10 @@ export default function App() {
         </button>
       </div>
 
-      <div style={{ fontSize: 10, color: TEXT2, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 8 }}>Diagnostics</div>
-      <DebugPanel />
+      <DevTools>
+        <DebugPanel />
+      </DevTools>
+      <AboutCard buildId={BUILD_ID} accent={RED} ink="#2a0808" />
     </div>
     );
   };
@@ -2444,7 +2416,7 @@ export default function App() {
       <TabBar toolKey="diatonic" tabs={TABS} active={tab} onChange={(id) => { setTab(id); if (scrollRef.current) scrollRef.current.scrollTop = 0; }} />
 
       {/* Scrollable content */}
-      <div ref={scrollRef} style={{
+      <div ref={scrollRef} className="fw-zoom" style={{
         flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch',
         overscrollBehaviorY: 'none',
       }}>

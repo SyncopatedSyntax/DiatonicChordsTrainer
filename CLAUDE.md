@@ -99,9 +99,12 @@ Order (left→right): **Guide · Learn · Practice · Quiz · Settings.**
   **degree** or **shape**), and a 7-day forecast. Config (shape/key-mode/time/
   count/hard mode) applies to the review session. **Hard mode** strips every
   dot except root + target. See *Spaced repetition*.
-- **Settings** ⚙️ — progress backup (export/import), a **Reset progress**
-  button (two-tap confirm; clears `dc_srs` only, keeps quiz config), and a
-  diagnostics/debug panel. (Rightmost. Replaced the old header "⬆⬇ Data" button.)
+- **Settings** ⚙️ — ☕ banner, text size, progress backup (export/import), a
+  **Reset progress** button (two-tap confirm; clears `dc_srs` only, keeps quiz
+  config), the diagnostics/debug panel inside **Developer tools** (closed by
+  default), and About. (Rightmost. Replaced the old header "⬆⬇ Data" button.)
+  All three key choices are the shared `KeyPicker`; Practice shows the common
+  keys with a "+ All 12 keys" toggle.
 
 ## Spaced repetition
 Same SM-2 engine + storage pattern as Triad Trainer, in `App.jsx`. A **card is
